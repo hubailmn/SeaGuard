@@ -1,0 +1,10 @@
+target/
+.idea/
+.vscode/
+.env
+*.log
+.DS_Store
+*.mv.db
+*.trace.db
+application-local.properties
+node_modules/
