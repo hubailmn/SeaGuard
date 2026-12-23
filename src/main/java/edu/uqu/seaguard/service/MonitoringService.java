@@ -19,7 +19,10 @@ public class MonitoringService {
         if(c.latitude()==null||c.longitude()==null||!Double.isFinite(c.latitude())||!Double.isFinite(c.longitude())||Math.abs(c.latitude())>90||Math.abs(c.longitude())>180)throw DomainException.bad("Invalid GPS coordinates.");
         t.lastLat=c.latitude();t.lastLng=c.longitude();t.gpsUpdatedAt=PermitService.now();return gps(t);
     }
-    private AlertView view(Alert a){return new AlertView(a.id,a.trip.id,a.trip.boat.boatName,a.alertType.name(),a.alertStatus.name(),a.triggeredAt,a.trip.lastLat,a.trip.lastLng,a.notes);}
+    private AlertView view(Alert a) {
+        return new AlertView(a.id, a.trip.id, a.trip.boat.boatName, a.alertType.name(), a.alertStatus.name(),
+                a.triggeredAt, a.trip.lastLat, a.trip.lastLng, a.notes, a.trip.expectedReturnTime);
+    }
     private Alert open(TripPermit t,Alert.Type type,LocalDateTime time){
         if(alerts.existsByTripIdAndAlertTypeAndAlertStatusIn(t.id,type,UNRESOLVED))throw DomainException.bad("An unresolved "+type+" alert already exists.");
         var a=new Alert();a.trip=t;a.alertType=type;a.alertStatus=Alert.Status.OPEN;a.triggeredAt=time;a.notes="Simulated location at trigger: "+t.lastLat+", "+t.lastLng;

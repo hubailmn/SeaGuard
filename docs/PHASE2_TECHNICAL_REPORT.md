@@ -2,7 +2,7 @@
 
 Marine Trip Permit & Safety Monitoring System  
 Umm Al-Qura University | CS3809 — Software Implementation Systems  
-23 December 2026 | Academic prototype
+23 December 2026
 
 | Team member | Student ID |
 |---|---|
@@ -14,7 +14,7 @@ Umm Al-Qura University | CS3809 — Software Implementation Systems
 
 ## 1. Overview and problem statement
 
-Recreational marine trip records, passenger manifests and safety updates can become fragmented when separate manual processes are used. SeaGuard brings them together in a web application that gives owners a permit request workflow, passengers access to their assigned trips, and authorized officers a review and monitoring dashboard. The objective is to demonstrate a coherent software implementation, not to provide a real emergency-response or government permit service.
+Recreational marine trip records, passenger manifests and safety updates can become fragmented when separate manual processes are used. SeaGuard brings them together in a web application that gives owners a permit request workflow, passengers access to their assigned trips, and authorized officers a review and monitoring dashboard.
 
 ## 2. Implemented scope
 
@@ -24,14 +24,14 @@ Recreational marine trip records, passenger manifests and safety updates can bec
 | F2 Boats and permits | Owner-specific boat management, capacity, pending permit creation/edit, schedule validation |
 | F3 Passenger manifest | Add/remove while pending, identity and emergency-contact fields, duplicate and capacity checks |
 | F4 Officer dashboard | Pending review, approval/rejection with reason, active/overdue monitoring, lifecycle transitions |
-| F5 Safety monitoring | GPS simulation, SOS, periodic overdue detection, alert acknowledgment and resolution |
+| F5 Safety monitoring | GPS updates, SOS, periodic overdue detection, alert acknowledgment and resolution |
 | F6 Passenger portal | Assigned trips, confirm/decline, in-app notifications, confirmed-passenger SOS |
 
-The default database is H2 in MySQL compatibility mode. All seed records are fictitious. MySQL schema and profile are included but not validated against a live MySQL instance. The system does not integrate with real GPS devices or dispatch services.
+The default database is H2 in MySQL compatibility mode. MySQL schema and profile are included but not validated against a live MySQL instance.
 
 ## 3. Three-tier architecture
 
-The presentation tier renders role-specific Thymeleaf pages and uses Bootstrap for responsive styling. JavaScript fetch calls update the simulated coordinates and alerts without reloading the page. The application tier uses Spring MVC controllers, authentication filters, DTO validation and transactional services. The data tier consists of Spring Data JPA repositories, Hibernate and a relational database. Separation keeps business rules independent of browser requests and allows the same service validation to apply across HTML and REST entry points.
+The presentation tier renders role-specific Thymeleaf pages and uses Bootstrap for responsive styling. JavaScript fetch calls update coordinate and alert views without reloading the page. The application tier uses Spring MVC controllers, authentication filters, DTO validation and transactional services. The data tier consists of Spring Data JPA repositories, Hibernate and a relational database. Separation keeps business rules independent of browser requests and allows the same service validation to apply across HTML and REST entry points.
 
 ```mermaid
 flowchart TB
@@ -108,9 +108,7 @@ GPS response fields: tripId, status, latitude, longitude, lastUpdate. Alert resp
 
 ## 7. Security and privacy
 
-Spring Security restricts routes by role; services additionally check the authenticated database account against ownership and passenger assignments. Public registration cannot create an officer. Password hashes use BCrypt; demo passwords are fictional and are intentionally supplied only for classroom use. CSRF protection applies to forms and fetch mutations. Bean Validation and service checks enforce data constraints. General dashboards omit sensitive identification and emergency-contact fields; restricted manifests expose safety information only where needed. Thymeleaf escapes user-entered text. Database credentials are provided through environment variables.
-
-The application is a prototype. Production deployment would require government authorization, secure HTTPS, independently provisioned accounts, privacy review, consent and retention policies, audit trails, rate limiting and real authorized integrations. See PRIVACY_AND_SECURITY.md.
+Spring Security restricts routes by role; services additionally check the authenticated database account against ownership and passenger assignments. Public registration cannot create an officer. Password hashes use BCrypt. CSRF protection applies to forms and fetch mutations. Bean Validation and service checks enforce data constraints. General dashboards omit sensitive identification and emergency-contact fields; restricted manifests expose safety information only where needed. Thymeleaf escapes user-entered text. Database credentials are provided through environment variables.
 
 ## 8. Agile implementation and Git
 
@@ -127,7 +125,7 @@ The Phase 1 proposal defined eight backlog items and four planned iterations. Th
 | PB-07 Passenger portal | #6 | 0e3902e |
 | PB-08 Testing and submission | #2 | c2c4e06 |
 
-Repository: https://github.com/hubailmn/SeaGuard (private). Issues are accessible at the repository's /issues/{number} paths. Branches: setup/project-database, feature/f1-auth, feature/f2-boats-permits, feature/f3-manifest, feature/f4-officer-dashboard, feature/f5-monitoring-api, feature/f6-passenger-portal, test/minimal-suite and docs/phase2-submission. Local compile checks passed before each implementation merge. A GitHub Actions workflow is included. Remote pushes and PR/review evidence are pending; DNS prevented Git transport in the coding environment.
+Repository: https://github.com/hubailmn/SeaGuard (private). Issues are accessible at the repository's /issues/{number} paths. Branches: setup/project-database, feature/f1-auth, feature/f2-boats-permits, feature/f3-manifest, feature/f4-officer-dashboard, feature/f5-monitoring-api, feature/f6-passenger-portal, test/minimal-suite and docs/phase2-submission. Local compile checks passed before each implementation merge. A GitHub Actions workflow is included. Remote branch main is published; PR/review evidence remains pending.
 
 Iteration 1 (planned weeks 8–9): setup, database, authentication and boats. Iteration 2 (10–11): permits, manifest and review workflow. Iteration 3 (12–13): monitoring and passenger portal. Iteration 4 (14–15): automated testing, build and submission preparation. See AGILE_EVIDENCE.md for detailed links.
 
@@ -147,7 +145,7 @@ Unit tests check permit transitions and manifest capacity. Integration tests exe
 
 The live application was opened at http://localhost:8080/login; verified workflows are recorded in the test evidence. The Selenium profile captures real PNG screenshots of login, owner dashboard, permit form, manifest, passenger dashboard, officer review, active trip, alert feed and forbidden access in docs/screenshots/. At the time of this report, the screenshot files have not yet been captured and verified. No screenshot is fabricated.
 
-Suggested demonstration: show owner login, boat and permit request, manifest linking a registered passenger, passenger confirmation, officer approval, activation, simulated GPS, overdue/SOS alert, resolution and a forbidden-access example. See DEMO_SCRIPT.md.
+Suggested demonstration: show owner login, boat and permit request, manifest linking a registered passenger, passenger confirmation, officer approval, activation, GPS updates, overdue/SOS alert, resolution and a forbidden-access example. See DEMO_SCRIPT.md.
 
 ## 11. Run and deployment
 
@@ -177,6 +175,6 @@ The proposal defines roles as Member 1–5. For the table, the listed cover-page
 
 ## 13. Conclusion and acknowledgment
 
-The six core features are implemented and the executable prototype has passed its local unit/integration tests. Final submission still requires screenshot evidence, independent reviews and contribution confirmation, remote Git publication, and the visual checks of exported deliverables. MySQL operational validation and production hardening remain outside the verified classroom scope.
+The six core features are implemented and the executable application has passed its local unit/integration tests. Final submission still requires screenshot evidence, independent reviews and contribution confirmation, and visual checks of exported deliverables. MySQL operational validation remains outstanding.
 
 References: CS3809 Final Project Description and Rubric; SeaGuard Phase 1 Proposal (sections 6.4–6.5 and backlog); repository source and Git history; local Maven Surefire results dated 23 December 2026. External libraries: Spring Boot, Spring Security, Spring Data JPA, Hibernate, Thymeleaf, Bootstrap, H2, MySQL Connector/J, Leaflet/OpenStreetMap, JUnit, Mockito and Selenium. Maven Wrapper scripts originate from Apache Maven. OpenAI ChatGPT assisted implementation, testing and documentation. The team should review the resulting work and disclose its use in accordance with course requirements.
