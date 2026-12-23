@@ -8,7 +8,7 @@ import java.security.Principal;
 public class DashboardController {
     private final AccountService accounts;
     public DashboardController(AccountService accounts) {this.accounts=accounts;}
-    @GetMapping({"/passenger/dashboard","/officer/dashboard"})
+    @GetMapping("/passenger/dashboard")
     public String dashboard(Principal principal, Model model) {
         var user=accounts.current(principal.getName()); model.addAttribute("name",user.fullName); model.addAttribute("role",user.role.name()); return "dashboard";
     }
