@@ -1,7 +1,7 @@
 # SeaGuard: Marine Trip Permit & Safety Monitoring System
 CS3809 — Software Implementation Systems, Umm Al-Qura University
 
-SeaGuard is a three-role academic prototype for marine trip permit requests, passenger manifests, Coast Guard review and simulated maritime safety monitoring. It does not issue official permits, collect real GPS data, or dispatch emergency services. Use fictional data only.
+SeaGuard is a three-role application for marine trip permit requests, passenger manifests, Coast Guard review and maritime safety monitoring.
 
 ## Run locally
 Requires JDK 17 or newer and internet access on the first Maven build. The wrapper pins Maven 3.9.9. The default H2 database is in memory and initializes from `schema.sql` and `data.sql` at each startup.
@@ -18,13 +18,13 @@ Open http://localhost:8080. On Windows use `mvnw.cmd spring-boot:run`. Stop with
 | Passenger | passenger@seaguard.local | Passenger@123 |
 | Officer | officer@seaguard.local | Officer@123 |
 
-Public registration is limited to owner and passenger accounts. Demo accounts are intentionally public for this prototype; do not expose them on a public server.
+Public registration is limited to owner and passenger accounts. Replace the bundled demo account credentials before public deployment.
 
 ## Features
 - Spring Security session authentication, BCrypt and role/object authorization.
 - Owner boat registration/edit/deactivation, pending permit creation/edit, manifest capacity and duplicate validation.
 - Coast Guard review, approval/rejection reason, active/overdue dashboards, activation and completion.
-- Simulated GPS REST API, SOS, scheduled overdue alerts, acknowledgment and resolution.
+- GPS REST API, SOS, scheduled overdue alerts, acknowledgment and resolution.
 - Passenger trip list, confirm/decline and persistent in-app notifications.
 
 ## Architecture
@@ -54,7 +54,7 @@ Use a narrowly privileged database user and keep secrets outside Git. The MySQL 
 The system profile uses Selenium ChromeDriver and an isolated Spring Boot server on a random local port. Chrome/Chrome for Testing and a compatible driver must be available (Selenium Manager can obtain them when internet access is available). It generates real screenshots in `docs/screenshots/`. See `docs/TEST_EVIDENCE.md` for actual results.
 
 ## Deployment and troubleshooting
-For the classroom, use localhost. For a real service, terminate HTTPS, provision unique accounts, set secure cookies, establish data retention and incident-response policies, and use authorized GPS and government integrations. If Maven cannot download dependencies, connect to Maven Central on the first build. If a port is occupied, set SERVER_PORT. If map tiles fail, the coordinate card still works; Leaflet/OpenStreetMap require network access. Default demo data resets after a JVM restart.
+If Maven cannot download dependencies, connect to Maven Central on the first build. If a port is occupied, set SERVER_PORT. If map tiles fail, the coordinate card still works; Leaflet/OpenStreetMap require network access. Default demo data resets after a JVM restart.
 
 Repository: https://github.com/hubailmn/SeaGuard (private). See the Phase 2 report, Agile evidence, security review and demo script in `docs/`.
 
