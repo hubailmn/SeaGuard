@@ -21,7 +21,7 @@ public class LifecycleService {
         if(!approve&&reason.isBlank())throw DomainException.bad("A rejection reason is required.");
         if(reason.length()>1000)throw DomainException.bad("Review reason is too long.");
         transition(t,approve?TripPermit.Status.APPROVED:TripPermit.Status.REJECTED);t.reviewedBy=actor;t.reviewReason=reason.isBlank()?null:reason;
-        notifications.tripEvent(t,approve?"Approved":"Rejected — "+reason);
+        notifications.tripEvent(t,approve?"Approved":"Rejected. See permit details for the reason.");
     }
     public void activate(User actor,long id){
         if(actor.role==User.Role.PASSENGER)throw DomainException.forbidden();
