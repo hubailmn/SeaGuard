@@ -1,1 +1,50 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Permit detail')}"></head><body><header th:replace="~{fragments/layout :: nav}"></header><main class="wrap"><section class="panel"><h1 th:text="|Permit #${trip.id} · ${trip.boat.boatName}|"></h1><p class="badge" th:text="${trip.permitStatus}"></p><dl><dt>Trip type</dt><dd th:text="${trip.tripType}"></dd><dt>Port</dt><dd th:text="${trip.departurePort}"></dd><dt>Departure (Riyadh)</dt><dd th:text="${#temporals.format(trip.departureTime, 'dd MMM yyyy, HH:mm')}"></dd><dt>Expected return</dt><dd th:text="${#temporals.format(trip.expectedReturnTime, 'dd MMM yyyy, HH:mm')}"></dd><dt th:if="${trip.reviewReason != null}">Review reason</dt><dd th:if="${trip.reviewReason != null}" th:text="${trip.reviewReason}"></dd></dl><a th:if="${trip.permitStatus.name()=='PENDING'}" class="btn btn-outline-dark" th:href="@{/owner/permits/{id}/edit(id=${trip.id})}">Edit pending permit</a><a class="btn btn-primary" th:href="@{/owner/permits/{id}/manifest(id=${trip.id})}">Passenger manifest</a><form th:if="${trip.permitStatus.name()=='APPROVED'}" method="post" th:action="@{/owner/permits/{id}/activate(id=${trip.id})}"><button class="btn btn-primary">Activate trip</button></form><form th:if="${trip.permitStatus.name()=='ACTIVE' or trip.permitStatus.name()=='OVERDUE'}" method="post" th:action="@{/owner/permits/{id}/complete(id=${trip.id})}"><button class="btn btn-primary">Complete trip</button></form></section><section class="panel" th:if="${trip.permitStatus.name()=='ACTIVE' or trip.permitStatus.name()=='OVERDUE'}"><h2>Simulated GPS</h2><p th:attr="data-gps=${trip.id}">Loading coordinates…</p><form th:attr="data-update=${trip.id}"><div class="form-grid"><label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" th:value="${trip.lastLat}" required></label><label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" th:value="${trip.lastLng}" required></label></div><button class="btn btn-primary">Update location</button></form><button class="btn btn-outline-dark" th:attr="data-sos=${trip.id}">Simulate SOS</button></section><p id="monitor-message" role="status"></p><script th:src="@{/js/monitoring.js}"></script></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Permit detail')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="wrap" th:with="permitStatus=${trip.permitStatus.name()}, underway=${permitStatus == 'ACTIVE' or permitStatus == 'OVERDUE'}">
+    <section class="panel">
+        <h1 th:text="|Permit #${trip.id} · ${trip.boat.boatName}|"></h1>
+        <p><span class="badge" th:classappend="${permitStatus == 'OVERDUE' ? 'badge-urgent' : ''}"
+                 th:text="${#strings.capitalize(#strings.toLowerCase(permitStatus))}"></span></p>
+        <dl>
+            <dt>Trip type</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(trip.tripType.name()))}"></dd>
+            <dt>Port</dt><dd th:text="${trip.departurePort}"></dd>
+            <dt>Departure (Riyadh)</dt><dd th:text="${#temporals.format(trip.departureTime, 'dd MMM yyyy, HH:mm')}"></dd>
+            <dt>Expected return (Riyadh)</dt><dd th:text="${#temporals.format(trip.expectedReturnTime, 'dd MMM yyyy, HH:mm')}"></dd>
+            <dt th:if="${trip.reviewReason != null}">Review reason</dt>
+            <dd th:if="${trip.reviewReason != null}" th:text="${trip.reviewReason}"></dd>
+        </dl>
+        <div class="actions">
+            <form th:if="${permitStatus == 'APPROVED'}" method="post"
+                  th:action="@{/owner/permits/{id}/activate(id=${trip.id})}">
+                <button class="btn btn-primary">Start trip</button>
+            </form>
+            <form th:if="${underway}" method="post" th:action="@{/owner/permits/{id}/complete(id=${trip.id})}">
+                <button class="btn btn-primary">Complete trip</button>
+            </form>
+            <a class="btn" th:classappend="${permitStatus == 'PENDING' ? 'btn-primary' : 'btn-outline-dark'}"
+               th:href="@{/owner/permits/{id}/manifest(id=${trip.id})}"
+               th:text="${permitStatus == 'PENDING' ? 'Manage passengers' : 'View passenger manifest'}"></a>
+            <a th:if="${permitStatus == 'PENDING'}" class="btn btn-outline-dark"
+               th:href="@{/owner/permits/{id}/edit(id=${trip.id})}">Edit pending permit</a>
+        </div>
+    </section>
+    <section class="panel" th:if="${underway}">
+        <h2>Simulated GPS</h2>
+        <p th:attr="data-gps=${trip.id}">Loading coordinates…</p>
+        <form th:attr="data-update=${trip.id}">
+            <div class="form-grid">
+                <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" th:value="${trip.lastLat}" required></label>
+                <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" th:value="${trip.lastLng}" required></label>
+            </div>
+            <button class="btn btn-outline-dark">Update location</button>
+        </form>
+        <button class="btn btn-outline-dark" th:attr="data-sos=${trip.id}">Simulate SOS</button>
+    </section>
+    <p id="monitor-message" role="status"></p>
+    <script th:src="@{/js/monitoring.js}"></script>
+</main>
+</body>
+</html>

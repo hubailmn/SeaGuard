@@ -15,5 +15,11 @@ public class TripPassenger {
     @Column(nullable=false,length=100) public String emergencyContactName;
     @Column(nullable=false,length=20) public String emergencyContactPhone;
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=15) public Confirmation confirmationStatus;
+
+    public boolean canRespond() {
+        return confirmationStatus == Confirmation.PENDING
+                && (trip.permitStatus == TripPermit.Status.PENDING || trip.permitStatus == TripPermit.Status.APPROVED);
+    }
+
     public enum Confirmation { PENDING, CONFIRMED, DECLINED }
 }
