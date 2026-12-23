@@ -1,1 +1,55 @@
-<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/layout :: head('Passenger dashboard')}"></head><body><header th:replace="~{fragments/layout :: nav}"></header><main class="wrap"><h1 th:text="|Welcome, ${name}|"></h1><h2>Assigned trips</h2><div class="cards"><article class="panel" th:each="p:${assigned}"><h3 th:text="|${p.trip.boat.boatName} · ${p.trip.tripType}|"></h3><p class="badge" th:text="${p.trip.permitStatus}"></p><p th:text="|Participation: ${p.confirmationStatus}|"></p><p th:text="${#temporals.format(p.trip.departureTime, 'dd MMM yyyy, HH:mm')}"></p><a th:href="@{/passenger/trips/{id}(id=${p.trip.id})}">Trip details</a></article><p th:if="${assigned.empty}">No trips assigned.</p></div><h2>Notifications</h2><section class="panel"><p th:each="n:${notifications}" th:text="${n.message}"></p><p th:if="${notifications.empty}">No notifications.</p><a th:href="@{/notifications}">View notifications</a></section></main></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Passenger dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="wrap dashboard"
+      th:with="invitations=${assigned.?[canRespond()]}, otherTrips=${assigned.?[!canRespond()]}">
+    <h1 th:text="|Welcome, ${name}|"></h1>
+
+    <section class="section" aria-labelledby="passenger-invitations">
+        <h2 id="passenger-invitations">Invitations to respond to</h2>
+        <div class="invitation-list" th:unless="${invitations.empty}">
+            <article class="invitation-row" th:each="p:${invitations}">
+                <div>
+                    <h3 th:text="|${p.trip.boat.boatName} · ${#strings.capitalize(#strings.toLowerCase(p.trip.tripType.name()))}|"></h3>
+                    <p class="invitation-status">
+                        <span class="badge badge-attention">Response needed</span>
+                        <span class="muted" th:text="${p.trip.permitStatus.name() == 'PENDING' ? 'Awaiting permit approval' : 'Permit approved'}"></span>
+                    </p>
+                    <p th:text="|Departs ${#temporals.format(p.trip.departureTime, 'dd MMM yyyy, HH:mm')} (Riyadh)|"></p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/passenger/trips/{id}(id=${p.trip.id})}">Review invitation</a>
+            </article>
+        </div>
+        <p class="muted" th:if="${invitations.empty}">No invitations need a response.</p>
+    </section>
+
+    <section class="section" aria-labelledby="passenger-trips">
+        <h2 id="passenger-trips" th:text="${invitations.empty ? 'Your trips' : 'Other trips'}"></h2>
+        <div class="cards">
+            <article class="panel dashboard-card" th:each="p:${otherTrips}"
+                     th:with="permitStatus=${p.trip.permitStatus.name()}">
+                <h3 th:text="|${p.trip.boat.boatName} · ${#strings.capitalize(#strings.toLowerCase(p.trip.tripType.name()))}|"></h3>
+                <p><span class="badge" th:classappend="${permitStatus == 'OVERDUE' ? 'badge-urgent' : ''}"
+                         th:text="${permitStatus == 'PENDING' ? 'Awaiting permit approval' : #strings.capitalize(#strings.toLowerCase(permitStatus))}"></span></p>
+                <p th:text="${p.confirmationStatus.name() == 'PENDING' ? 'No response recorded' : 'Participation: ' + #strings.toLowerCase(p.confirmationStatus.name())}"></p>
+                <p th:text="${#temporals.format(p.trip.departureTime, 'dd MMM yyyy, HH:mm')}"></p>
+                <a th:href="@{/passenger/trips/{id}(id=${p.trip.id})}">Trip details</a>
+            </article>
+        </div>
+        <p class="muted" th:if="${otherTrips.empty}"
+           th:text="${invitations.empty ? 'No trips assigned.' : 'No other trips assigned.'}"></p>
+    </section>
+
+    <section class="section" aria-labelledby="passenger-notifications">
+        <h2 id="passenger-notifications">Notifications</h2>
+        <div class="panel">
+            <p th:each="n:${notifications}" th:text="${n.message}"></p>
+            <p th:if="${notifications.empty}">No notifications.</p>
+            <a th:href="@{/notifications}">View notifications</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
